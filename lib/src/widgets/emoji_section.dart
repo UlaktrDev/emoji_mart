@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_emoji_mart/flutter_emoji_mart.dart';
-import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 
 typedef EmojiSectionHeaderBuilder = Widget Function(
   BuildContext context,
@@ -38,7 +37,7 @@ class EmojiSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget child = SliverGrid.builder(
+    final grid = SliverGrid.builder(
       key: sectionKey,
       itemCount: category.emojiIds.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -66,18 +65,19 @@ class EmojiSection extends StatelessWidget {
             );
       },
     );
+
     if (configuration.showSectionHeader) {
-      child = SliverStickyHeader(
-        header: headerBuilder != null
+      final header = SliverToBoxAdapter(
+        child: headerBuilder != null
             ? headerBuilder!(context, category)
             : EmojiSectionHeader(
                 category: category,
                 configuration: configuration,
               ),
-        sliver: child,
       );
+      return SliverMainAxisGroup(slivers: [header, grid]);
     }
 
-    return child;
+    return grid;
   }
 }
